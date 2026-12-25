@@ -1,6 +1,19 @@
 use super::*;
 
 #[test]
+fn arcade_metadata_commands_do_not_unlock_store_credentials() {
+    for command in [
+        "arcade-backend-info",
+        "arcade-library",
+        "arcade-recomp-catalog",
+    ] {
+        assert!(COMMANDS.contains(&command));
+        assert!(!needs_os_keyring(&[command.to_owned()]));
+    }
+    assert!(needs_os_keyring(&["arcade-refresh".to_owned()]));
+}
+
+#[test]
 fn reads_steam_shortcut_arguments() {
     let args = |list: &[&str]| -> Vec<String> { list.iter().map(|s| s.to_string()).collect() };
     assert_eq!(steam_shortcut_args(&[]).unwrap(), (false, Vec::new()));

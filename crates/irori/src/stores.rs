@@ -121,7 +121,17 @@ pub fn build(bus: EventBus, settings: SettingsFn) -> Vec<DynStore> {
     #[cfg(feature = "store-emulation")]
     b.single(irori_emulation::EmulationStore::new, Some(&EMULATION));
     #[cfg(feature = "store-recomp")]
-    b.single(irori_recomp::RecompStore::new, Some(&RECOMP));
+    // Arcade supplies explicit local data roots. Never discover other mounted drives.
+    b.single(
+        |bus, settings| {
+            irori_recomp::RecompStore::with_layout(
+                bus,
+                settings,
+                irori_recomp::Layout::default_paths(),
+            )
+        },
+        Some(&RECOMP),
+    );
     b.single(irori_sideload::SideloadStore::new, Some(&SIDELOAD));
     let _ = SETTINGS.set(settings);
     b.stores

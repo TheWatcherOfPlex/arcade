@@ -14,6 +14,10 @@ use irori_core::{
 use irori_services::{Backend, DownloadState};
 
 pub const COMMANDS: &[&str] = &[
+    "arcade-backend-info",
+    "arcade-library",
+    "arcade-refresh",
+    "arcade-recomp-catalog",
     "import-heroic",
     "import-lutris",
     "import-bottles",
@@ -90,7 +94,13 @@ fn parse_list_args(args: &[String]) -> std::result::Result<ListArgs, String> {
 /// scripts never trigger desktop unlock prompts.
 pub fn needs_os_keyring(args: &[String]) -> bool {
     match args.first().map(String::as_str) {
-        Some("list" | "displays") => false,
+        Some(
+            "list"
+            | "displays"
+            | "arcade-backend-info"
+            | "arcade-library"
+            | "arcade-recomp-catalog",
+        ) => false,
         Some("playtime") => parse_id(args.get(1)).is_ok_and(|id| id.runner == Runner::Gog),
         _ => true,
     }
@@ -98,6 +108,13 @@ pub fn needs_os_keyring(args: &[String]) -> bool {
 
 /// Run a headless command. Returns the process exit code.
 pub fn run(args: &[String]) -> Result<i32> {
+    if args.first().map(String::as_str) == Some("arcade-backend-info") {
+        println!(
+            "{}",
+            serde_json::json!({"arcadeProtocol": 1, "iroriVersion": env!("CARGO_PKG_VERSION"), "automaticRomDiscovery": false, "ownedLibrary": true})
+        );
+        return Ok(0);
+    }
     if args.first().map(String::as_str) == Some("displays") {
         let rt = tokio::runtime::Builder::new_current_thread()
             .enable_all()
@@ -127,6 +144,22 @@ pub fn run(args: &[String]) -> Result<i32> {
     rt.block_on(async {
         wait_for_stores(&backend).await;
         match args[0].as_str() {
+            "arcade-library" | "arcade-refresh" => {
+                if args[0] == "arcade-refresh" {
+                    Box::pin(backend.refresh_all(false)).await;
+                }
+                println!("{}", crate::arcade_export::collect(&backend));
+                Ok(0)
+            }
+            #[cfg(feature = "store-recomp")]
+            "arcade-recomp-catalog" => {
+                let store = crate::stores::RECOMP
+                    .get()
+                    .context("recomp backend unavailable")?;
+                let catalog = store.refresh_catalog(false).await?;
+                println!("{}", serde_json::to_string(&*catalog)?);
+                Ok(0)
+            }
             "accounts" => accounts(&backend),
             "import-heroic" => Box::pin(import_heroic(&backend)).await,
             "import-lutris" | "import-bottles" | "import-faugus" | "import-playnite" => {
@@ -561,6 +594,13 @@ async fn playtime(backend: &Backend, args: &[String]) -> Result<i32> {
 
 async fn install(backend: &Backend, args: &[String]) -> Result<i32> {
     let id = parse_id(args.first())?;
+    #[cfg(feature = "store-recomp")]
+    if id.runner == Runner::Recomp {
+        let store = crate::stores::RECOMP
+            .get()
+            .context("recomp backend unavailable")?;
+        store.refresh_catalog(false).await?;
+    }
     let game = backend
         .game(&id)
         .with_context(|| format!("{id} is not in the library"))?;

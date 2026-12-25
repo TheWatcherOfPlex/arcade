@@ -157,7 +157,9 @@ pub fn discover_rom_roots_under(home: &Path, mounts: &[PathBuf]) -> Vec<PathBuf>
 
 /// Discover non-empty ROM folders across the user's home directory and mounted drives.
 pub fn discover_rom_roots() -> Vec<PathBuf> {
-    discover_rom_roots_under(&paths::expand_home("~"), &mount_roots())
+    // Stealth Arcade owns the directory allowlist. Neither the installer nor
+    // optional setup UI may discover unrelated mounted drives in this fork.
+    Vec::new()
 }
 
 /// Filter `discovered` down to folders not already covered by `app.rom_folders`
@@ -347,6 +349,11 @@ fn walk_index(dir: &Path, depth: usize, visited: &mut usize, out: &mut Vec<Index
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn arcade_automatic_discovery_never_probes_host_mounts() {
+        assert!(discover_rom_roots().is_empty());
+    }
 
     fn touch(path: &Path) {
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();

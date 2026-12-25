@@ -4,6 +4,8 @@
 
 <h1 align="center">Security Policy</h1>
 
+> Stealth Arcade fork: `docs/ARCADE_BACKEND.md` documents the metadata-only local CLI interface and isolated `IRORI_HOME` profile. Automatic ROM drive discovery is disabled. No network listener or new external host is added by the Arcade bridge. The frontend provider layer validates approved local folders before launch/import; game data and credentials are never included in its source repository.
+
 <p align="center"><b>Zero telemetry. Sealed secrets. Open by default.</b></p>
 
 <p align="center">

@@ -9,6 +9,7 @@
 mod actions;
 mod allocator;
 mod app_update;
+mod arcade_export;
 mod autostart;
 mod cli;
 mod crash;
