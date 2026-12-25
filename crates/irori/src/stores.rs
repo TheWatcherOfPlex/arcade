@@ -65,8 +65,9 @@ impl StoreBuilder {
     }
 }
 
-/// Every store backend, in sidebar order. Stores with accounts take several.
+/// Stores in sidebar order. ARCADE_PC_ONLY excludes ROM and port constructors.
 pub fn build(bus: EventBus, settings: SettingsFn) -> Vec<DynStore> {
+    let pc_only = std::env::var_os("ARCADE_PC_ONLY").is_some_and(|value| value == "1");
     let mut b = StoreBuilder {
         stores: Vec::new(),
         bus,
@@ -115,24 +116,32 @@ pub fn build(bus: EventBus, settings: SettingsFn) -> Vec<DynStore> {
     #[cfg(feature = "store-steam")]
     b.single(irori_steam::SteamStore::new, Some(&STEAM));
     #[cfg(feature = "store-psn")]
-    b.single(irori_psn::PsnStore::new, None);
+    if !pc_only {
+        b.single(irori_psn::PsnStore::new, None);
+    }
     #[cfg(feature = "store-launchers")]
     b.single(irori_launchers::LaunchersStore::new, Some(&LAUNCHERS));
     #[cfg(feature = "store-emulation")]
-    b.single(irori_emulation::EmulationStore::new, Some(&EMULATION));
+    if !pc_only {
+        b.single(irori_emulation::EmulationStore::new, Some(&EMULATION));
+    }
     #[cfg(feature = "store-recomp")]
     // Arcade supplies explicit local data roots. Never discover other mounted drives.
-    b.single(
-        |bus, settings| {
-            irori_recomp::RecompStore::with_layout(
-                bus,
-                settings,
-                irori_recomp::Layout::default_paths(),
-            )
-        },
-        Some(&RECOMP),
-    );
-    b.single(irori_sideload::SideloadStore::new, Some(&SIDELOAD));
+    if !pc_only {
+        b.single(
+            |bus, settings| {
+                irori_recomp::RecompStore::with_layout(
+                    bus,
+                    settings,
+                    irori_recomp::Layout::default_paths(),
+                )
+            },
+            Some(&RECOMP),
+        );
+    }
+    if !pc_only {
+        b.single(irori_sideload::SideloadStore::new, Some(&SIDELOAD));
+    }
     let _ = SETTINGS.set(settings);
     b.stores
 }

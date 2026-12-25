@@ -2,6 +2,26 @@ use super::*;
 use irori_core::InstalledInfo;
 use irori_core::settings::EnvVar;
 
+#[test]
+fn displays_json_preserves_the_versioned_report() {
+    use irori_services::displays::{Display, DisplayReport};
+    let report = DisplayReport {
+        displays: vec![Display {
+            connector: "DP-1".into(),
+            enabled: true,
+            vrr_on: Some(true),
+            vrr_range: Some((48, 144)),
+            ..Default::default()
+        }],
+        source: "fixture".into(),
+        lists_modes: true,
+    };
+    let value: serde_json::Value = serde_json::from_str(&displays_json(&report).unwrap()).unwrap();
+    assert_eq!(value["version"], 1);
+    assert_eq!(value["source"], "fixture");
+    assert_eq!(value["displays"][0]["vrr_range"][1], 144);
+}
+
 fn game(runner: Runner, exe: &str) -> GameInfo {
     GameInfo {
         app_name: "Quail".into(),

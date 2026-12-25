@@ -6,6 +6,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
+use crate::export::displays_json;
 use anyhow::{Context as _, Result, bail};
 use irori_core::util::{format_bytes, format_duration};
 use irori_core::{
@@ -263,16 +264,6 @@ pub fn run(args: &[String]) -> Result<i32> {
             other => bail!("unknown command {other}"),
         }
     })
-}
-
-/// The display report for other tools, with a version they can check:
-/// fields are added over time, never renamed or removed.
-fn displays_json(report: &irori_services::displays::DisplayReport) -> Result<String> {
-    let mut value = serde_json::to_value(report)?;
-    if let Some(map) = value.as_object_mut() {
-        map.insert("version".into(), 1.into());
-    }
-    Ok(serde_json::to_string_pretty(&value)?)
 }
 
 /// How long headless commands wait for every store to finish loading from

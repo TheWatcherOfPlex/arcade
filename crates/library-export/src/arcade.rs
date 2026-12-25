@@ -10,7 +10,16 @@ fn entry(game: &GameInfo, play_ready: bool) -> Option<Value> {
         || game.browser_url.is_some()
         || !matches!(
             game.runner(),
-            Runner::Legendary | Runner::Gog | Runner::Nile | Runner::Steam | Runner::Recomp
+            Runner::Legendary
+                | Runner::Gog
+                | Runner::Nile
+                | Runner::Steam
+                | Runner::Recomp
+                | Runner::Zoom
+                | Runner::Itch
+                | Runner::GameJolt
+                | Runner::Launchers
+                | Runner::Xbox
         )
     {
         return None;
@@ -36,7 +45,7 @@ fn entry(game: &GameInfo, play_ready: bool) -> Option<Value> {
         "title": game.title, "installed": game.is_installed, "playReady": play_ready,
         "installPath": install_path, "executable": executable,
         "developer": game.developer, "publisher": game.publisher,
-        "description": game.description, "installable": game.installable,
+        "description": game.description, "installable": game.installable && game.runner().manages_installs(),
         "cover": game.art_cover,
     }))
 }
@@ -48,13 +57,50 @@ pub fn collect(backend: &Backend, play_ready: impl Fn(&GameInfo) -> bool) -> Val
         .all_games()
         .filter(|game| !user.hidden.contains(&game.id().key()))
         .filter_map(|game| entry(game, play_ready(game)))
+        .map(|mut record| {
+            record["cover"] = record["cover"]
+                .as_str()
+                .and_then(|source| crate::local_art_path(source, irori_core::Paths::get()))
+                .map_or(Value::Null, |file| json!(file));
+            record
+        })
         .collect();
-    json!({"version": 1, "arcadeProtocol": 1, "games": games})
+    let stores: Vec<Value> = backend
+        .stores()
+        .map(|store| {
+            json!({
+                "id": store.runner().id(), "name": store.runner().store_name(),
+                "connected": store.user().is_some(),
+                "games": store.games().iter().filter(|game| !game.is_dlc).count(),
+            })
+        })
+        .collect();
+    json!({"version": 1, "arcadeProtocol": 1, "games": games, "stores": stores})
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn includes_optional_pc_stores_and_leaves_client_installs_to_the_client() {
+        for runner in [
+            Runner::Zoom,
+            Runner::Itch,
+            Runner::GameJolt,
+            Runner::Launchers,
+            Runner::Steam,
+        ] {
+            let game = GameInfo {
+                runner: Some(runner),
+                app_name: "fixture".into(),
+                installable: true,
+                ..Default::default()
+            };
+            let record = entry(&game, false).unwrap();
+            assert_eq!(record["runner"], runner.id());
+            assert_eq!(record["installable"], runner.manages_installs());
+        }
+    }
     #[test]
     fn exports_owned_uninstalled_games_without_creating_a_launch_command() {
         let game = GameInfo {

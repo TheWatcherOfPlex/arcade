@@ -28,6 +28,18 @@ use serde::Serialize;
 /// misread (a field removed or its meaning changed).
 pub const VERSION: u32 = 1;
 
+/// The display report for other tools, with a version they can check:
+/// fields are added over time, never renamed or removed.
+pub fn displays_json(
+    report: &irori_services::displays::DisplayReport,
+) -> Result<String, serde_json::Error> {
+    let mut value = serde_json::to_value(report)?;
+    if let Some(map) = value.as_object_mut() {
+        map.insert("version".into(), 1.into());
+    }
+    serde_json::to_string_pretty(&value)
+}
+
 /// Options controlling which games [`collect`] exports.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct CollectOptions {
