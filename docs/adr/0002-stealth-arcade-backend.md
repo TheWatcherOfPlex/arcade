@@ -36,6 +36,8 @@ The raw Irori UI is a manual account-setup surface. The normal Arcade flow uses 
 
 ## Build
 
+The metadata bridge also exports `releaseDate`, `genres`, `platformName` and ordered `artwork` source candidates. These are presentation metadata only. Arcade's explicit enrichment command downloads public raster covers into its project cache through an allowlisted HTTPS transport. Source URLs never become renderer network access or launch targets. Store copies retain separate backend identities while the frontend groups matching releases and presents a platform chooser.
+
 Use Rust 1.98.1 already installed on this PC, pinned dependency lock, `CARGO_TARGET_DIR=C:\Games\Arcade\.cache\irori-target`, and project work/TEMP paths. `cargo build --offline --locked --profile quick -p irori -j 4`. From the Arcade checkout, `pnpm deploy:irori` verifies protocol metadata, copies the binary and writes the source/hash pin. Review and commit both repositories with the updated handoff.
 
 This pass does not change upstream update defaults. Automatic game updates remain off. Store accounts, downloads, original-data linking, global game quit and physical controllers require follow-up validation with confirmed folders. See the current Arcade `STEALTH_LOCAL_HANDOFF.md` for observed validation.

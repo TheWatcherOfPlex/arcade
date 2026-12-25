@@ -45,6 +45,9 @@ fn entry(game: &GameInfo, play_ready: bool) -> Option<Value> {
         "title": game.title, "installed": game.is_installed, "playReady": play_ready,
         "installPath": install_path, "executable": executable,
         "developer": game.developer, "publisher": game.publisher,
+        "releaseDate": game.release_date, "genres": game.genres,
+        "platformName": game.third_party_managed_app,
+        "artwork": [game.art_cover.as_deref(), game.art_square.as_deref(), game.art_wide.as_deref()],
         "description": game.description, "installable": game.installable && game.runner().manages_installs(),
         "cover": game.art_cover,
     }))
@@ -108,6 +111,8 @@ mod tests {
             app_name: "123".into(),
             title: "Fixture".into(),
             installable: true,
+            release_date: Some("2020-03-04".into()),
+            art_cover: Some("https://images.gog.com/fixture.jpg".into()),
             ..Default::default()
         };
         let record = entry(&game, false).unwrap();
@@ -115,6 +120,8 @@ mod tests {
         assert_eq!(record["installed"], false);
         assert!(record["installPath"].is_null());
         assert!(record.get("launchCommand").is_none());
+        assert_eq!(record["releaseDate"], "2020-03-04");
+        assert_eq!(record["artwork"][0], "https://images.gog.com/fixture.jpg");
     }
     #[test]
     fn omits_dlc_and_emulated_library_entries() {
