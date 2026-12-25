@@ -5,7 +5,7 @@ use irori_services::Backend;
 use serde_json::{Value, json};
 use std::path::PathBuf;
 
-fn entry(game: &GameInfo) -> Option<Value> {
+fn entry(game: &GameInfo, play_ready: bool) -> Option<Value> {
     if game.is_dlc
         || game.browser_url.is_some()
         || !matches!(
@@ -31,21 +31,6 @@ fn entry(game: &GameInfo) -> Option<Value> {
             PathBuf::from(&install.install_path).join(file)
         })
     });
-    #[cfg(feature = "store-recomp")]
-    let port = (game.runner() == Runner::Recomp)
-        .then(|| {
-            crate::stores::RECOMP
-                .get()
-                .and_then(|store| store.recomp_status(&game.app_name))
-        })
-        .flatten();
-    #[cfg(feature = "store-recomp")]
-    let play_ready = game.is_installed
-        && port.as_ref().is_none_or(|status| {
-            status.has_executable && !matches!(status.byod, irori_recomp::ByodState::Pending)
-        });
-    #[cfg(not(feature = "store-recomp"))]
-    let play_ready = game.is_installed;
     Some(json!({
         "id": format!("{}/{}", id.runner.id(), id.app_name), "runner": id.runner.id(),
         "title": game.title, "installed": game.is_installed, "playReady": play_ready,
@@ -56,13 +41,13 @@ fn entry(game: &GameInfo) -> Option<Value> {
     }))
 }
 
-pub fn collect(backend: &Backend) -> Value {
+pub fn collect(backend: &Backend, play_ready: impl Fn(&GameInfo) -> bool) -> Value {
     let user = backend.userdata.snapshot();
     let library = backend.library();
     let games: Vec<Value> = library
         .all_games()
         .filter(|game| !user.hidden.contains(&game.id().key()))
-        .filter_map(|game| entry(game))
+        .filter_map(|game| entry(game, play_ready(game)))
         .collect();
     json!({"version": 1, "arcadeProtocol": 1, "games": games})
 }
@@ -79,7 +64,7 @@ mod tests {
             installable: true,
             ..Default::default()
         };
-        let record = entry(&game).unwrap();
+        let record = entry(&game, false).unwrap();
         assert_eq!(record["id"], "gog/123");
         assert_eq!(record["installed"], false);
         assert!(record["installPath"].is_null());
@@ -88,18 +73,24 @@ mod tests {
     #[test]
     fn omits_dlc_and_emulated_library_entries() {
         assert!(
-            entry(&GameInfo {
-                runner: Some(Runner::Gog),
-                is_dlc: true,
-                ..Default::default()
-            })
+            entry(
+                &GameInfo {
+                    runner: Some(Runner::Gog),
+                    is_dlc: true,
+                    ..Default::default()
+                },
+                false
+            )
             .is_none()
         );
         assert!(
-            entry(&GameInfo {
-                runner: Some(Runner::Emulation),
-                ..Default::default()
-            })
+            entry(
+                &GameInfo {
+                    runner: Some(Runner::Emulation),
+                    ..Default::default()
+                },
+                false
+            )
             .is_none()
         );
     }

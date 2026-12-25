@@ -1,4 +1,7 @@
-# Stealth Arcade backend
+# ADR-0002: Stealth Arcade backend interface
+
+Status: Accepted for the Stealth fork
+Date: 2026-12-24
 
 This fork supplies store/port capabilities behind the owner's existing Electron Arcade UI. It keeps upstream store protocols and secret storage. It does not replace Arcade's theme, controls or layout.
 
@@ -16,6 +19,8 @@ Canonical install root: `C:\Games\Arcade`. This checkout is `backends\irori\sour
 | `--safe-mode --minimized --launch runner/app --wait` | Existing launch/wait lifecycle while keeping Irori's window out of the foreground |
 
 JSON game fields: `id`, `runner`, `title`, `installed`, `playReady`, `installPath`, `executable`, `developer`, `publisher`, `description`, `installable`, `cover`. No shell commands or credentials. DLC, browser-only entries, emulated games, unsupported stores and hidden games are excluded. Each installed copy remains identifiable; Arcade filters paths against its explicitly approved roots before serving IDs or forming launches.
+
+The installed export implementation and its existing tests were extracted unchanged from the app into `crates/library-export` (`irori-library-export`), alongside the new metadata-only Arcade export. This keeps the app below its existing source-size ceiling and isolates export tests from GPUI. The crate depends on the backend facade, core, runtime and existing extras, with no new third-party dependency or concrete store dependency. Port-specific readiness is supplied by the app as a callback; the original installed JSON contract remains version 1.
 
 The separate Arcade catalog owns the visible games, favorites, bookmarks and local session presentation. Irori continues to maintain its own store state. Do not sum both applications' playtime figures.
 

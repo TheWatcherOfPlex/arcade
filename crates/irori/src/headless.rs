@@ -148,7 +148,20 @@ pub fn run(args: &[String]) -> Result<i32> {
                 if args[0] == "arcade-refresh" {
                     Box::pin(backend.refresh_all(false)).await;
                 }
-                println!("{}", crate::arcade_export::collect(&backend));
+                let exported = crate::export::arcade::collect(&backend, |game| {
+                    #[cfg(feature = "store-recomp")]
+                    if game.runner() == Runner::Recomp {
+                        return crate::stores::RECOMP
+                            .get()
+                            .and_then(|store| store.recomp_status(&game.app_name))
+                            .is_some_and(|status| {
+                                status.has_executable
+                                    && !matches!(status.byod, irori_recomp::ByodState::Pending)
+                            });
+                    }
+                    game.is_installed
+                });
+                println!("{exported}");
                 Ok(0)
             }
             #[cfg(feature = "store-recomp")]

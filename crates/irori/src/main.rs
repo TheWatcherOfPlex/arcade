@@ -9,7 +9,6 @@
 mod actions;
 mod allocator;
 mod app_update;
-mod arcade_export;
 mod autostart;
 mod cli;
 mod crash;
@@ -18,7 +17,7 @@ mod crash_toast;
 mod dbus_tests;
 #[cfg(feature = "services-discover")]
 mod deals_alerts;
-mod export;
+use irori_library_export as export;
 mod external_launch;
 mod headless;
 mod helpers;

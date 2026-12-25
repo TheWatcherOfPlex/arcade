@@ -62,6 +62,7 @@ Directory names under `crates/` and Cargo package names in `Cargo.toml` differ; 
 | `crates/store-psn` | `irori-psn` | PlayStation Network read-only `Store` adapter (`Runner::Psn`: NPSSO sign-in, played games, playtime, play counts) |
 | `crates/store-sideload` | `irori-sideload` | Manually added native, Windows/Proton, installer, and web apps `Store` adapter (`Runner::Sideload`) |
 | `crates/services` | `irori-services` | `#![forbid(unsafe_code)]` `Backend` facade (`irori-io` Tokio runtime): `LibrarySnapshot`, search/categories, download queue, `games::launch`, playtime, media/trailers, web downloads, `art_cache`, and `extensions` hook host delegating OS FFI to `irori-platform`/`irori-windows-sandbox` |
+| `crates/library-export` | `irori-library-export` | `#![forbid(unsafe_code)]` installed-library JSON contract and metadata-only owned-library exports for external frontends; no UI or concrete store dependencies |
 | `crates/services-backups` | `irori-services-backups` | `#![forbid(unsafe_code)]` optional (`services-backups`, default-on) `BackupsServiceExt` satellite: library backup/restore/export, Ludusavi save backups, save snapshots, prefix backup/restore, and cross-device Library Sync |
 | `crates/services-mods` | `irori-services-mods` | `#![forbid(unsafe_code)]` optional (`services-mods`, default-on; `loot` feature) `ModsServiceExt` satellite: per-game mod deployment, FOMOD, Thunderstore/Nexus/GameBanana mod store, and Steam Workshop |
 | `crates/services-discover` | `irori-services-discover` | `#![forbid(unsafe_code)]` optional (`services-discover`, default-on) `DiscoverServiceExt` satellite: ITAD wishlist/deal alerts, Steam news, and upcoming release feeds |
@@ -187,6 +188,7 @@ flowchart TD
 
     subgraph BackendFacade["4b. Backend facade and service satellites"]
         Services["irori-services (crates/services)"]
+        LibraryExport["irori-library-export (crates/library-export)"]
         SvcBackups["irori-services-backups (crates/services-backups)"]
         SvcMods["irori-services-mods (crates/services-mods)"]
         SvcDiscover["irori-services-discover (crates/services-discover)"]
@@ -409,6 +411,11 @@ flowchart TD
     Engines --> FeatBp
 
     Core --> AppBin
+    Core --> LibraryExport
+    Services --> LibraryExport
+    Extras --> LibraryExport
+    Runtime --> LibraryExport
+    LibraryExport --> AppBin
     Secrets --> AppBin
     Runtime --> AppBin
     Engines --> AppBin

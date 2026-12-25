@@ -122,6 +122,7 @@ LAYER_3_DOMAIN = frozenset({
     "crates/windows-sandbox",
 })
 LAYER_4_SERVICES = frozenset({
+    "crates/library-export",
     "crates/services",
     "crates/services-backups",
     "crates/services-discover",

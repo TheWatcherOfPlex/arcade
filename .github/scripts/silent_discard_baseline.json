@@ -294,7 +294,6 @@
   "crates/irori/src/allocator.rs": 5,
   "crates/irori/src/crash_toast.rs": 3,
   "crates/irori/src/deals_alerts.rs": 1,
-  "crates/irori/src/export.rs": 1,
   "crates/irori/src/external_launch.rs": 3,
   "crates/irori/src/headless.rs": 1,
   "crates/irori/src/instance.rs": 4,

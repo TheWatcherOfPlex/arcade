@@ -5192,6 +5192,7 @@ dependencies = [
  "irori-itch",
  "irori-launchers",
  "irori-library",
+ "irori-library-export",
  "irori-manage",
  "irori-onboarding",
  "irori-psn",
@@ -6124,6 +6125,21 @@ dependencies = [
  "serde",
  "serde_json",
  "tracing",
+]
+
+[[package]]
+name = "irori-library-export"
+version = "1.6.8"
+dependencies = [
+ "irori-core",
+ "irori-extras",
+ "irori-runtime",
+ "irori-services",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tracing",
+ "url",
 ]
 
 [[package]]

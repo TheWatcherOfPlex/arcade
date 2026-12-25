@@ -13,6 +13,9 @@
 //! games are included too (with `wine: null`), for desktop launchers, search
 //! providers and widgets.
 
+#![forbid(unsafe_code)]
+pub mod arcade;
+
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -140,7 +143,7 @@ fn existing_local_file(path: PathBuf) -> Option<PathBuf> {
 /// Resolve an art reference (`file://` URL, absolute/home path, or cached
 /// `http(s)://` URL under `Paths::art_original`) to an existing local file on
 /// disk without making any network requests.
-pub(crate) fn local_art_path(source: &str, paths: &Paths) -> Option<PathBuf> {
+pub fn local_art_path(source: &str, paths: &Paths) -> Option<PathBuf> {
     let source = source.trim();
     if source.is_empty() || source.starts_with("data:") {
         return None;
@@ -376,7 +379,12 @@ pub async fn collect(backend: &Backend, options: CollectOptions) -> Export {
             if !game.custom_art_icon
                 && irori_extras::shortcuts::icon::windows_program(game).is_some()
             {
-                let _ = irori_extras::shortcuts::icon::ensure_exe_icon_in(&paths, game).await;
+                if irori_extras::shortcuts::icon::ensure_exe_icon_in(&paths, game)
+                    .await
+                    .is_none()
+                {
+                    tracing::debug!("export icon was unavailable");
+                }
             }
         }
     }
