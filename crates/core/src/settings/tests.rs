@@ -35,7 +35,7 @@ fn discord_presence_uses_the_users_application_else_irori() {
 fn appearance_keys_default_and_round_trip() {
     let ui: UiPrefs = serde_json::from_str("{}").unwrap();
     assert_eq!(ui.density, Density::Comfortable);
-    assert_eq!(ui.library_background, LibraryBackground::GameArt);
+    assert_eq!(ui.library_background, LibraryBackground::None);
     assert_eq!(ui.accent_rgb(), None);
     assert!(ui.library_quick_controls);
     assert!(ui.sidebar_recent_games);
@@ -321,7 +321,7 @@ fn ui_prefs_from_older_files_keep_defaults() {
     assert_eq!(ui.big_picture_layout, "carousel");
     assert_eq!(ui.big_picture_theme, "user:x");
     assert!(ui.big_picture_on_controller);
-    assert!(!UiPrefs::default().big_picture_on_controller);
+    assert!(UiPrefs::default().big_picture_on_controller);
     assert!(ui.big_picture_fullscreen, "fullscreen unless turned off");
     let ui: UiPrefs = serde_json::from_str(r#"{"bigPictureFullscreen":false}"#).unwrap();
     assert!(!ui.big_picture_fullscreen);

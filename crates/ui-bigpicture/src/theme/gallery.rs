@@ -21,6 +21,10 @@ const FILES: &[(&str, &str)] = &[
         DEFAULT_ID,
         include_str!("../../themes/irori.irori-theme.json"),
     ),
+    (
+        "arcade",
+        include_str!("../../themes/arcade.irori-theme.json"),
+    ),
     ("noir", include_str!("../../themes/noir.irori-theme.json")),
     (
         "hearth",

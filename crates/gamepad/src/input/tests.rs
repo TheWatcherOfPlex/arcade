@@ -641,6 +641,22 @@ fn nintendo_layout_swaps_face_buttons() {
 }
 
 #[test]
+fn ps3_devices_use_playstation_navigation_and_glyphs() {
+    for kind in [
+        ControllerKind::detect(Some(0x054c), Some(0x0268), "PLAYSTATION(R)3 Controller"),
+        ControllerKind::detect(None, None, "PS3 Controller"),
+    ] {
+        assert_eq!(kind.glyph(GamepadInput::Confirm), "✕");
+        assert_eq!(kind.glyph(GamepadInput::Back), "○");
+        assert_eq!(
+            map_button(PadButton::South, kind),
+            Some(GamepadInput::Confirm)
+        );
+        assert_eq!(map_button(PadButton::East, kind), Some(GamepadInput::Back));
+    }
+}
+
+#[test]
 fn profile_key_uses_usb_ids_or_lowercased_name() {
     let with_ids = PadIdentity {
         vendor: Some(0x045e),

@@ -1,0 +1,27 @@
+{
+  "format": "irori-bigpicture-theme",
+  "version": 1,
+  "name": "Arcade",
+  "author": "Arcade",
+  "colors": {
+    "background": "#09090b",
+    "foreground": "#fafafc",
+    "accent": "#b7a3ff",
+    "surface": "#19191e"
+  },
+  "font": "irori",
+  "background": {
+    "kind": "gradient",
+    "from": "#291126",
+    "to": "#101f3d",
+    "angle": 105
+  },
+  "covers": {
+    "shape": "portrait",
+    "size": "medium",
+    "corners": "rounded"
+  },
+  "shelves": [
+    "installed"
+  ]
+}

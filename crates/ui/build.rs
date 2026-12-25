@@ -44,6 +44,7 @@ const FONT_FILES: &[&str] = &[
 ];
 
 const THEME_FILES: &[&str] = &[
+    "../../assets/themes/arcade.json",
     "../../assets/themes/irori.json",
     "../../assets/themes/catppuccin.json",
     "../../assets/themes/tokyonight.json",
